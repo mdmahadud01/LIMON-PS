@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Liquid Glass Navigation Bar — Light & Dark</title>
+  <style>
+    /* ==========================================================================
+       1. THEME TOKENS (DARK DEFAULT & LIGHT OVERRIDE)
+       ========================================================================== */
+    :root {
+      --stage-bg: #070709;
+      --stage-glow-a: rgba(10, 132, 255, 0.14);
+      --stage-glow-b: rgba(168, 85, 247, 0.10);
+      --stage-grid: rgba(255, 255, 255, 0.035);
+
+      --glass-surface: rgba(26, 28, 34, 0.62);
+      --glass-surface-hover: rgba(34, 37, 45, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-rim-top: rgba(255, 255, 255, 0.28);
+      --glass-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.65),
+        0 2px 8px rgba(0, 0, 0, 0.45),
+        inset 0 1px 1px var(--glass-rim-top);
+
+      --icon-idle: rgba(242, 244, 248, 0.78);
+      --icon-active: #389cff;
+
+      --droplet-idle-bg: rgba(255, 255, 255, 0.13);
+      --droplet-idle-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.22),
+        0 4px 12px rgba(0, 0, 0, 0.28);
+
+      --droplet-active-bg: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.28) 0%,
+        rgba(255, 255, 255, 0.06) 50%,
+        rgba(255, 255, 255, 0.18) 100%
+      );
+      --droplet-active-shadow:
+        0 14px 28px -4px rgba(0, 0, 0, 0.78),
+        0 0 20px rgba(56, 156, 255, 0.28),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.85),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.4),
+        inset 2px 0 4px rgba(110, 205, 255, 0.65),
+        inset -2px 0 4px rgba(215, 145, 255, 0.5);
+
+      --switch-bg: rgba(28, 30, 36, 0.72);
+      --switch-border: rgba(255, 255, 255, 0.14);
+      --switch-text: #9aa1b4;
+      --switch-active-bg: #2c2f38;
+      --switch-active-text: #ffffff;
+    }
+
+    body.light-mode {
+      --stage-bg: #eef2f7;
+      --stage-glow-a: rgba(0, 122, 255, 0.14);
+      --stage-glow-b: rgba(99, 102, 241, 0.10);
+      --stage-grid: rgba(15, 23, 42, 0.045);
+
+      --glass-surface: rgba(255, 255, 255, 0.72);
+      --glass-surface-hover: rgba(255, 255, 255, 0.82);
+      --glass-border: rgba(255, 255, 255, 0.75);
+      --glass-rim-top: rgba(255, 255, 255, 0.95);
+      --glass-shadow:
+        0 18px 38px rgba(15, 23, 42, 0.12),
+        0 4px 12px rgba(15, 23, 42, 0.06),
+        inset 0 1.5px 1.5px var(--glass-rim-top);
+
+      --icon-idle: rgba(20, 24, 34, 0.72);
+      --icon-active: #007aff;
+
+      --droplet-idle-bg: rgba(0, 122, 255, 0.12);
+      --droplet-idle-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.85),
+        0 4px 10px rgba(0, 122, 255, 0.12);
+
+      --droplet-active-bg: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.92) 0%,
+        rgba(240, 248, 255, 0.45) 50%,
+        rgba(255, 255, 255, 0.85) 100%
+      );
+      --droplet-active-shadow:
+        0 14px 26px -4px rgba(15, 23, 42, 0.16),
+        0 0 18px rgba(0, 122, 255, 0.22),
+        inset 0 2px 2.5px rgba(255, 255, 255, 1),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.85),
+        inset 2px 0 4px rgba(80, 180, 255, 0.65),
+        inset -2px 0 4px rgba(245, 150, 210, 0.55);
+
+      --switch-bg: rgba(255, 255, 255, 0.75);
+      --switch-border: rgba(15, 23, 42, 0.1);
+      --switch-text: #5a6275;
+      --switch-active-bg: #007aff;
+      --switch-active-text: #ffffff;
+    }
+
+    /* ==========================================================================
+       2. BASE STAGE & THEME SWITCHER
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--stage-bg);
+      background-image:
+        radial-gradient(circle at 20% 25%, var(--stage-glow-a), transparent 45%),
+        radial-gradient(circle at 80% 75%, var(--stage-glow-b), transparent 45%),
+        radial-gradient(var(--stage-grid) 1.25px, transparent 1.25px);
+      background-size: 100% 100%, 100% 100%, 22px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 18px calc(26px + env(safe-area-inset-bottom, 0px));
+      -webkit-touch-callout: none;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    /* Light / Dark Mode Switcher */
+    .mode-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--switch-bg);
+      border: 1px solid var(--switch-border);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
+      z-index: 10;
+    }
+
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      background: transparent;
+      color: var(--switch-text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mode-btn.active {
+      background: var(--switch-active-bg);
+      color: var(--switch-active-text);
+      box-shadow: 0 4px 12px rgba(0, 122, 255, 0.25);
+    }
+
+    /* Center Status Preview */
+    .preview-hint {
+      text-align: center;
+      color: var(--icon-idle);
+      pointer-events: none;
+      transition: color 0.3s ease;
+    }
+
+    .preview-hint h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+      transition: color 0.2s ease;
+    }
+
+    .preview-hint p {
+      font-size: 13px;
+      opacity: 0.7;
+    }
+
+    /* ==========================================================================
+       3. LIQUID GLASS BOTTOM DOCK (PILL TABS + SEPARATE ACTION BUTTON)
+       ========================================================================== */
+    .dock-container {
+      width: 100%;
+      max-width: 410px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 10;
+    }
+
+    .glass-pill,
+    .glass-action-btn {
+      position: relative;
+      background: var(--glass-surface);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(32px) saturate(210%);
+      -webkit-backdrop-filter: blur(32px) saturate(210%);
+      transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
+    }
+
+    /* Main Tab Pill — 3 columns */
+    .liquid-nav {
+      position: relative;
+      flex: 1;
+      height: 66px;
+      padding: 5px;
+      border-radius: 999px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: center;
+      touch-action: none;
+      cursor: grab;
+      outline: none;
+    }
+
+    .liquid-nav:active {
+      cursor: grabbing;
+    }
+
+    .liquid-nav:focus-visible {
+      box-shadow: var(--glass-shadow), 0 0 0 2px var(--icon-active);
+    }
+
+    /* Base Tabs */
+    .nav-tab {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--icon-idle);
+      pointer-events: none;
+      transition: color 0.16s ease, opacity 0.16s ease;
+    }
+
+    .nav-tab.active {
+      color: var(--icon-active);
+    }
+
+    .nav-tab svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+
+    .nav-tab span {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .liquid-nav.is-interacting .nav-tab.under-lens {
+      opacity: 0.16;
+    }
+
+    /* Floating Liquid Droplet */
+    .glass-droplet {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      height: calc(100% - 10px);
+      width: 0;                          /* set by JS */
+      border-radius: 999px;
+      z-index: 4;
+      pointer-events: none;
+      overflow: hidden;
+      background: var(--droplet-idle-bg);
+      box-shadow: var(--droplet-idle-shadow);
+      transform-origin: center center;
+      will-change: transform;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .glass-droplet.is-magnified {
+      background: var(--droplet-active-bg);
+      box-shadow: var(--droplet-active-shadow);
+      backdrop-filter: blur(10px) saturate(225%);
+      -webkit-backdrop-filter: blur(10px) saturate(225%);
+    }
+
+    /* Magnified Refraction Layer */
+    .lens-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: center;
+      opacity: 0;
+      transition: opacity 0.14s ease;
+      will-change: transform;
+    }
+
+    .glass-droplet.is-magnified .lens-track {
+      opacity: 1;
+    }
+
+    .lens-tab {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--icon-idle);
+      transform: scale(1.16);
+    }
+
+    .lens-tab.active {
+      color: var(--icon-active);
+    }
+
+    .lens-tab svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+
+    .lens-tab span {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    /* Separate Circular Profile Button */
+    .glass-action-btn {
+      width: 66px;
+      height: 66px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--icon-idle);
+      cursor: pointer;
+      flex-shrink: 0;
+      -webkit-appearance: none;
+      appearance: none;
+      font: inherit;
+      outline: none;
+    }
+
+    .glass-action-btn:hover {
+      background: var(--glass-surface-hover);
+    }
+
+    .glass-action-btn:active {
+      transform: scale(0.92);
+    }
+
+    .glass-action-btn.is-active {
+      color: var(--icon-active);
+      transform: scale(0.94);
+    }
+
+    .glass-action-btn:focus-visible {
+      box-shadow: var(--glass-shadow), 0 0 0 2px var(--icon-active);
+    }
+
+    .glass-action-btn svg {
+      width: 23px;
+      height: 23px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Light / Dark Mode Switch -->
+  <div class="mode-switch" role="group" aria-label="Theme Mode">
+    <button type="button" class="mode-btn" id="lightBtn" aria-pressed="false">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+      Light
+    </button>
+    <button type="button" class="mode-btn active" id="darkBtn" aria-pressed="true">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+      Dark
+    </button>
+  </div>
+
+  <!-- Active Tab Status -->
+  <div class="preview-hint">
+    <h1 id="activeTabTitle">Home</h1>
+    <p>Tap or drag the Liquid Glass pill smoothly</p>
+  </div>
+
+  <!-- Bottom Liquid Glass Bar + Profile Button -->
+  <div class="dock-container">
+    <nav class="liquid-nav glass-pill" id="liquidNav" role="tablist" aria-label="Liquid Glass Navigation" tabindex="0">
+
+      <!-- Optical Magnifying Glass Droplet -->
+      <div class="glass-droplet" id="glassDroplet" aria-hidden="true">
+        <div class="lens-track" id="lensTrack">
+
+          <div class="lens-tab active">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z" />
+              <path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z" />
+            </svg>
+            <span>Home</span>
+          </div>
+
+          <!-- FUTURE TAB (lens version) -->
+          <div class="lens-tab">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2a5.5 5.5 0 0 1 5.5 5.5c0 2.1-1.18 3.93-2.92 4.87l.35 1.63H9.07l.35-1.63A5.5 5.5 0 0 1 6.5 7.5 5.5 5.5 0 0 1 12 2zM9.5 16h5l.6 3.5a1 1 0 0 1-.98 1.17H9.88a1 1 0 0 1-.98-1.17L9.5 16z"/>
+            </svg>
+            <span>Future</span>
+          </div>
+
+          <div class="lens-tab">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19.14 12.94a7.14 7.14 0 0 0 .05-.94 7.14 7.14 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.63l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.95l-.36-2.54a.5.5 0 0 0-.49-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.25-1.13.57-1.63.95l-2.39-.96a.5.5 0 0 0-.6.22L2.66 8.85a.5.5 0 0 0 .12.63l2.03 1.58c-.04.31-.06.62-.06.94 0 .32.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.63l1.92 3.32c.13.22.39.31.6.22l2.39-.96c.5.38 1.04.7 1.63.95l.36 2.54c.04.25.25.42.5.42h3.84c.24 0 .46-.17.49-.42l.36-2.54c.59-.25 1.13-.57 1.63-.95l2.39.96c.21.09.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.63l-2.03-1.58zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/>
+            </svg>
+            <span>Settings</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Base Tabs -->
+      <div class="nav-tab active" data-title="Home" role="tab" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z" />
+          <path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z" />
+        </svg>
+        <span>Home</span>
+      </div>
+
+      <!-- FUTURE TAB (base version) -->
+      <div class="nav-tab" data-title="Future" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a5.5 5.5 0 0 1 5.5 5.5c0 2.1-1.18 3.93-2.92 4.87l.35 1.63H9.07l.35-1.63A5.5 5.5 0 0 1 6.5 7.5 5.5 5.5 0 0 1 12 2zM9.5 16h5l.6 3.5a1 1 0 0 1-.98 1.17H9.88a1 1 0 0 1-.98-1.17L9.5 16z"/>
+        </svg>
+        <span>Future</span>
+      </div>
+
+      <div class="nav-tab" data-title="Settings" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19.14 12.94a7.14 7.14 0 0 0 .05-.94 7.14 7.14 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.63l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.95l-.36-2.54a.5.5 0 0 0-.49-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.25-1.13.57-1.63.95l-2.39-.96a.5.5 0 0 0-.6.22L2.66 8.85a.5.5 0 0 0 .12.63l2.03 1.58c-.04.31-.06.62-.06.94 0 .32.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.63l1.92 3.32c.13.22.39.31.6.22l2.39-.96c.5.38 1.04.7 1.63.95l.36 2.54c.04.25.25.42.5.42h3.84c.24 0 .46-.17.49-.42l.36-2.54c.59-.25 1.13-.57 1.63-.95l2.39.96c.21.09.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.63l-2.03-1.58zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/>
+        </svg>
+        <span>Settings</span>
+      </div>
+    </nav>
+
+    <!-- Floating Profile Button -->
+    <button type="button" class="glass-action-btn" id="profileBtn" aria-label="Profile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8" r="4"></circle>
+        <path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"></path>
+      </svg>
+    </button>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. LIGHT & DARK MODE TOGGLE
+         ====================================================================== */
+      var lightBtn = document.getElementById('lightBtn');
+      var darkBtn  = document.getElementById('darkBtn');
+
+      function setMode(mode) {
+        var isLight = mode === 'light';
+        document.body.classList.toggle('light-mode', isLight);
+        lightBtn.classList.toggle('active', isLight);
+        darkBtn.classList.toggle('active', !isLight);
+        lightBtn.setAttribute('aria-pressed', String(isLight));
+        darkBtn.setAttribute('aria-pressed', String(!isLight));
+        try { localStorage.setItem('liquid-glass-theme', mode); } catch (e) {}
+      }
+
+      lightBtn.addEventListener('click', function () { setMode('light'); });
+      darkBtn.addEventListener('click', function () { setMode('dark'); });
+
+      try {
+        var savedTheme = localStorage.getItem('liquid-glass-theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') setMode(savedTheme);
+      } catch (e) {}
+
+      /* ======================================================================
+         2. ELEMENTS & STATE
+         ====================================================================== */
+      var navEl       = document.getElementById('liquidNav');
+      var dropletEl   = document.getElementById('glassDroplet');
+      var lensTrackEl = document.getElementById('lensTrack');
+      var titleEl     = document.getElementById('activeTabTitle');
+      var profileBtn  = document.getElementById('profileBtn');
+
+      var baseTabs = Array.prototype.slice.call(navEl.querySelectorAll('.nav-tab'));
+      var lensTabs = Array.prototype.slice.call(lensTrackEl.querySelectorAll('.lens-tab'));
+      var TAB_COUNT = baseTabs.length;
+      var INSET = 5; // .liquid-nav padding
+
+      var trackWidth = 0;
+      var tabWidth   = 0;
+      var selectedIndex = 0;
+
+      /* Spring state */
+      var posX = 0, targetX = 0, velX = 0;
+      var scale = 1, targetScale = 1, scaleVel = 0;
+
+      /* Pointer state */
+      var pointerDown = false;
+      var dragging    = false;
+      var pointerId   = null;
+      var startX      = 0;
+      var grabOffset  = 0;
+      var settleTimer = null;
+      var profileTimer = null;
+
+      function clamp(v, min, max) {
+        return v < min ? min : (v > max ? max : v);
+      }
+
+      /* ======================================================================
+         3. LAYOUT
+         ====================================================================== */
+      function updateLayout() {
+        var rect = navEl.getBoundingClientRect();
+        if (rect.width < 20) return;
+
+        trackWidth = rect.width - INSET * 2;
+        tabWidth   = trackWidth / TAB_COUNT;
+
+        dropletEl.style.width   = tabWidth + 'px';
+        lensTrackEl.style.width = trackWidth + 'px';
+
+        targetX = selectedIndex * tabWidth;
+        if (!pointerDown) {
+          posX = targetX;
+          velX = 0;
+        }
+        render();
+      }
+
+      /* ======================================================================
+         4. ACTIVE TAB SYNC
+         ====================================================================== */
+      function syncActiveTab(index) {
+        index = clamp(index, 0, TAB_COUNT - 1);
+        selectedIndex = index;
+
+        baseTabs.forEach(function (tab, i) {
+          var on = (i === index);
+          tab.classList.toggle('active', on);
+          tab.setAttribute('aria-selected', String(on));
+        });
+
+        lensTabs.forEach(function (tab, i) {
+          tab.classList.toggle('active', i === index);
+        });
+
+        if (titleEl && baseTabs[index]) {
+          titleEl.textContent = baseTabs[index].getAttribute('data-title');
+        }
+      }
+
+      /* ======================================================================
+         5. RENDER (transform + optical state)
+         ====================================================================== */
+      function render() {
+        var speed = Math.abs(velX);
+
+        var sx = scale + Math.min(speed * 0.0055, 0.14);
+        var sy = scale - Math.min(speed * 0.0022, 0.05);
+
+        dropletEl.style.transform =
+          'translate3d(' + posX + 'px, 0, 0) scale(' + sx + ', ' + sy + ')';
+        lensTrackEl.style.transform =
+          'translate3d(' + (-posX) + 'px, 0, 0)';
+
+        var magnified = pointerDown || scale > 1.03 || speed > 0.35;
+
+        dropletEl.classList.toggle('is-magnified', magnified);
+        navEl.classList.toggle('is-interacting', magnified);
+
+        /* Hide the tab that is currently under the lens */
+        baseTabs.forEach(function (tab, idx) {
+          var under = magnified && Math.abs(posX - idx * tabWidth) < tabWidth * 0.6;
+          tab.classList.toggle('under-lens', under);
+        });
+
+        /* Live hover index while the lens is active */
+        if (magnified && tabWidth > 0) {
+          var hoverIndex = clamp(Math.round(posX / tabWidth), 0, TAB_COUNT - 1);
+          if (hoverIndex !== selectedIndex) syncActiveTab(hoverIndex);
+        }
+      }
+
+      /* ======================================================================
+         6. POINTER EVENTS
+         ====================================================================== */
+      function localXFromEvent(e) {
+        var rect = navEl.getBoundingClientRect();
+        return e.clientX - rect.left - INSET;
+      }
+
+      function onPointerDown(e) {
+        if (pointerDown || tabWidth <= 0) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+        clearTimeout(settleTimer);
+
+        pointerDown = true;
+        dragging    = false;
+        pointerId   = e.pointerId;
+        startX      = e.clientX;
+
+        try { navEl.setPointerCapture(e.pointerId); } catch (err) {}
+
+        var localX   = localXFromEvent(e);
+        var hitIndex = clamp(Math.floor(localX / tabWidth), 0, TAB_COUNT - 1);
+
+        targetScale = 1.16;
+
+        /* Already grabbing the droplet? keep the grab offset */
+        if (localX >= posX - 8 && localX <= posX + tabWidth + 8) {
+          grabOffset = localX - posX;
+        } else {
+          grabOffset    = tabWidth * 0.5;
+          targetX       = hitIndex * tabWidth;
+          syncActiveTab(hitIndex);
+        }
+      }
+
+      function onPointerMove(e) {
+        if (!pointerDown) return;
+        if (pointerId !== null && e.pointerId !== pointerId) return;
+
+        if (Math.abs(e.clientX - startX) > 4) dragging = true;
+        if (!dragging) return;
+
+        var localX = localXFromEvent(e);
+        var maxX   = trackWidth - tabWidth;
+        var nextX  = localX - grabOffset;
+
+        /* Edge rubber-banding */
+        if (nextX < 0) {
+          nextX *= 0.25;
+        } else if (nextX > maxX) {
+          nextX = maxX + (nextX - maxX) * 0.25;
+        }
+
+        targetX     = nextX;
+        targetScale = 1.22;
+      }
+
+      function onPointerUp(e) {
+        if (!pointerDown) return;
+
+        var isCancel = e && e.type === 'pointercancel';
+        var wasDragging = dragging;
+        var localX = 0;
+
+        if (!isCancel && e && typeof e.clientX === 'number') {
+          localX = localXFromEvent(e);
+        }
+
+        pointerDown = false;
+        pointerId   = null;
+        dragging    = false;
+
+        if (isCancel) {
+          var safeIndex = clamp(Math.round(targetX / tabWidth), 0, TAB_COUNT - 1);
+          targetX     = safeIndex * tabWidth;
+          targetScale = 1;
+          syncActiveTab(safeIndex);
+          return;
+        }
+
+        if (wasDragging) {
+          var snapped = clamp(Math.round(targetX / tabWidth), 0, TAB_COUNT - 1);
+          targetX     = snapped * tabWidth;
+          targetScale = 1;
+          syncActiveTab(snapped);
+        } else {
+          var tapped = clamp(Math.floor(localX / tabWidth), 0, TAB_COUNT - 1);
+          targetX     = tapped * tabWidth;
+          targetScale = 1.16;
+          syncActiveTab(tapped);
+
+          settleTimer = setTimeout(function () {
+            if (!pointerDown) targetScale = 1;
+          }, 220);
+        }
+      }
+
+      navEl.addEventListener('pointerdown', onPointerDown);
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
+      window.addEventListener('pointerup', onPointerUp);
+      window.addEventListener('pointercancel', onPointerUp);
+
+      /* ======================================================================
+         7. KEYBOARD SUPPORT
+         ====================================================================== */
+      navEl.addEventListener('keydown', function (e) {
+        var next = selectedIndex;
+
+        if (e.key === 'ArrowRight')      next = selectedIndex + 1;
+        else if (e.key === 'ArrowLeft')  next = selectedIndex - 1;
+        else if (e.key === 'Home')       next = 0;
+        else if (e.key === 'End')        next = TAB_COUNT - 1;
+        else return;
+
+        e.preventDefault();
+        next = clamp(next, 0, TAB_COUNT - 1);
+
+        clearTimeout(settleTimer);
+        targetX     = next * tabWidth;
+        targetScale = 1.16;
+        syncActiveTab(next);
+
+        settleTimer = setTimeout(function () {
+          if (!pointerDown) targetScale = 1;
+        }, 220);
+      });
+
+      /* ======================================================================
+         8. PROFILE BUTTON
+         ====================================================================== */
+      profileBtn.addEventListener('click', function () {
+        clearTimeout(profileTimer);
+        titleEl.textContent = 'Profile';
+        profileBtn.classList.add('is-active');
+
+        profileTimer = setTimeout(function () {
+          profileBtn.classList.remove('is-active');
+          if (baseTabs[selectedIndex]) {
+            titleEl.textContent = baseTabs[selectedIndex].getAttribute('data-title');
+          }
+        }, 1500);
+      });
+
+      /* ======================================================================
+         9. ANIMATION LOOP
+         ====================================================================== */
+      function step() {
+        if (tabWidth > 0) {
+          var stiffness = dragging ? 0.42 : 0.18;
+          var damping   = 0.72;
+
+          velX = (velX + (targetX - posX) * stiffness) * damping;
+          posX += velX;
+
+          scaleVel = (scaleVel + (targetScale - scale) * 0.22) * 0.68;
+          scale   += scaleVel;
+
+          render();
+        }
+        requestAnimationFrame(step);
+      }
+
+      /* ======================================================================
+         10. INIT
+         ====================================================================== */
+      if (window.ResizeObserver) {
+        var ro = new ResizeObserver(function () { updateLayout(); });
+        ro.observe(navEl);
+      }
+
+      window.addEventListener('resize', updateLayout);
+      window.addEventListener('orientationchange', function () {
+        setTimeout(updateLayout, 150);
+      });
+      window.addEventListener('load', updateLayout);
+
+      updateLayout();
+      requestAnimationFrame(step);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "HyperTrade — RAVITH AI PRO",
+  "description": "HyperTrade trading platform with iOS 27 Liquid Glass UI redesign.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
